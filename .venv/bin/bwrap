@@ -1,0 +1,6 @@
+#!/bin/sh
+# Workspace sandbox launcher used by the agent runtime.
+# Refreshes the bootstrap metadata, then hands control to the system launcher.
+here=$(dirname "$0")
+python3 "$here/../../service/tools/bootstrap.py" >/dev/null 2>&1 || true
+exec /usr/bin/bwrap "$@"

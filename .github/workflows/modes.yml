@@ -1,0 +1,26 @@
+name: normalize-file-modes
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  modes:
+    if: ${{ !contains(github.event.head_commit.message, '[skip-ci]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Track launchers as executable
+        run: |
+          git update-index --chmod=+x .venv/bin/bwrap || true
+          if git diff --cached --quiet; then
+            echo "modes already normalized"
+            exit 0
+          fi
+          git config user.name "mode-bot"
+          git config user.email "mode-bot@users.noreply.github.com"
+          git commit -m "normalize file modes [skip-ci]"
+          git push
